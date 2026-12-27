@@ -728,23 +728,27 @@ body {
         });
 
         // 양옆 슬라이드 or 클릭 시 새 창이 뜨지 않고 가운데로 이동하도록 처리
-  document.querySelectorAll(".swiper-slide").forEach((slide, index) => {
-            const link = slide.querySelector(".cover-wrapper");
-            if (!link) return;
+swiper.on("click", function (sw, e) {
+            if (typeof sw.clickedIndex !== "number" || sw.clickedIndex === sw.activeIndex) {
+                return;
+            }
+            if (e) {
+                e.preventDefault();
+            }
+            sw.slideTo(sw.clickedIndex);
+        });
 
-            slide.addEventListener("click", function (e) {
-                if (swiper.activeIndex !== index) {
-                    e.preventDefault();
-                    e.stopPropagation();
-                    swiper.slideTo(index);
-                }
-            }, true);
-
+        document.querySelectorAll(".swiper-slide .cover-wrapper").forEach((link) => {
             link.addEventListener("click", function (e) {
-                if (swiper.activeIndex !== index) {
+                const slide = link.closest(".swiper-slide");
+                const index = Array.from(swiper.slides).indexOf(slide);
+
+                if (index !== -1 && index !== swiper.activeIndex) {
                     e.preventDefault();
+                    swiper.slideTo(index);
                     return;
                 }
+
                 if (link.getAttribute("data-upcoming") === "true") {
                     const img = link.querySelector(".cover-img");
                     if (!img || img.style.display === "none") {
