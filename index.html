@@ -668,12 +668,11 @@
     <!-- Swiper JS -->
     <script src="https://cdn.jsdelivr.net/npm/swiper@10/swiper-bundle.min.js"></script>
     <script>
-const swiper = new Swiper(".mainSwiper", {
+        const swiper = new Swiper(".mainSwiper", {
             effect: "coverflow",
             grabCursor: true,
             centeredSlides: true,
             slidesPerView: "auto",
-            slideToClickedSlide: true,
             coverflowEffect: {
                 rotate: 28,
                 stretch: 0,
@@ -688,22 +687,35 @@ const swiper = new Swiper(".mainSwiper", {
             },
         });
 
-        // 가운데가 아닌 표지는 새 창 열림만 막고, 이동은 Swiper 내장 기능(slideToClickedSlide)에 맡김
-        document.querySelectorAll(".mainSwiper .cover-wrapper").forEach((link) => {
-            link.addEventListener("click", function (e) {
-                const slide = link.closest(".swiper-slide");
-                if (!slide.classList.contains("swiper-slide-active")) {
-                    e.preventDefault();
-                    return;
-                }
+        // 양옆 표지 클릭 시 중앙으로 이동 (10px 미만 이동 = 순수 클릭으로 판정)
+        let downX = 0;
+        let downY = 0;
 
-                if (link.getAttribute("data-upcoming") === "true") {
-                    const img = link.querySelector(".cover-img");
-                    if (!img || img.style.display === "none") {
-                        e.preventDefault();
-                    }
+        document.querySelectorAll(".mainSwiper .swiper-slide").forEach((slide, index) => {
+            slide.addEventListener("pointerdown", (e) => {
+                downX = e.clientX;
+                downY = e.clientY;
+            });
+
+            slide.addEventListener("pointerup", (e) => {
+                const moved = Math.hypot(e.clientX - downX, e.clientY - downY);
+                if (moved < 10 && swiper.activeIndex !== index) {
+                    swiper.slideTo(index);
                 }
             });
+
+            // 중앙에 온 발간예정 호수(이미지 없음)는 새 창 열림 방지
+            const link = slide.querySelector(".cover-wrapper");
+            if (link) {
+                link.addEventListener("click", (e) => {
+                    if (link.getAttribute("data-upcoming") === "true") {
+                        const img = link.querySelector(".cover-img");
+                        if (!img || img.style.display === "none") {
+                            e.preventDefault();
+                        }
+                    }
+                });
+            }
         });
 
         // Navigation button events
