@@ -727,15 +727,25 @@ body {
             },
         });
 
-        // 양옆 슬라이드 클릭 시 새 창이 뜨지 않고 가운데로 이동하도록 처리
-        document.querySelectorAll(".swiper-slide").forEach((slide, index) => {
+        // 양옆 슬라이드 or 클릭 시 새 창이 뜨지 않고 가운데로 이동하도록 처리
+  document.querySelectorAll(".swiper-slide").forEach((slide, index) => {
             const link = slide.querySelector(".cover-wrapper");
             if (!link) return;
-            link.addEventListener("click", function(e) {
+
+            slide.addEventListener("click", function (e) {
                 if (swiper.activeIndex !== index) {
                     e.preventDefault();
+                    e.stopPropagation();
                     swiper.slideTo(index);
-                } else if (link.getAttribute("data-upcoming") === "true") {
+                }
+            }, true);
+
+            link.addEventListener("click", function (e) {
+                if (swiper.activeIndex !== index) {
+                    e.preventDefault();
+                    return;
+                }
+                if (link.getAttribute("data-upcoming") === "true") {
                     const img = link.querySelector(".cover-img");
                     if (!img || img.style.display === "none") {
                         e.preventDefault();
