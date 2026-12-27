@@ -667,11 +667,12 @@
     <!-- Swiper JS -->
     <script src="https://cdn.jsdelivr.net/npm/swiper@10/swiper-bundle.min.js"></script>
     <script>
-        const swiper = new Swiper(".mainSwiper", {
+const swiper = new Swiper(".mainSwiper", {
             effect: "coverflow",
             grabCursor: true,
             centeredSlides: true,
             slidesPerView: "auto",
+            slideToClickedSlide: true,
             coverflowEffect: {
                 rotate: 28,
                 stretch: 0,
@@ -686,17 +687,16 @@
             },
         });
 
-        // 양옆 슬라이드 클릭 시 새 창을 막고 중앙으로 이동 (중앙 슬라이드는 정상 열림)
-        document.querySelectorAll(".mainSwiper .swiper-slide").forEach((slide, index) => {
-            slide.addEventListener("click", function (e) {
-                if (swiper.activeIndex !== index) {
+        // 가운데가 아닌 표지는 새 창 열림만 막고, 이동은 Swiper 내장 기능(slideToClickedSlide)에 맡김
+        document.querySelectorAll(".mainSwiper .cover-wrapper").forEach((link) => {
+            link.addEventListener("click", function (e) {
+                const slide = link.closest(".swiper-slide");
+                if (!slide.classList.contains("swiper-slide-active")) {
                     e.preventDefault();
-                    swiper.slideTo(index);
                     return;
                 }
 
-                const link = slide.querySelector(".cover-wrapper");
-                if (link && link.getAttribute("data-upcoming") === "true") {
+                if (link.getAttribute("data-upcoming") === "true") {
                     const img = link.querySelector(".cover-img");
                     if (!img || img.style.display === "none") {
                         e.preventDefault();
