@@ -688,36 +688,53 @@
         });
 
         // 양옆 표지 클릭 시 중앙으로 이동 (10px 미만 이동 = 순수 클릭으로 판정)
+   // 3D 깊이 문제 우회: 마우스 좌표로 클릭한 표지를 직접 판정해 중앙 이동
+        const mainSwiperEl = document.querySelector(".mainSwiper");
         let downX = 0;
         let downY = 0;
 
-        document.querySelectorAll(".mainSwiper .swiper-slide").forEach((slide, index) => {
-            slide.addEventListener("pointerdown", (e) => {
-                downX = e.clientX;
-                downY = e.clientY;
-            });
+        mainSwiperEl.addEventListener("pointerdown", (e) => {
+            downX = e.clientX;
+            downY = e.clientY;
+        });
 
-            slide.addEventListener("pointerup", (e) => {
-                const moved = Math.hypot(e.clientX - downX, e.clientY - downY);
-                if (moved < 10 && swiper.activeIndex !== index) {
-                    swiper.slideTo(index);
+        mainSwiperEl.addEventListener("pointerup", (e) => {
+            if (Math.hypot(e.clientX - downX, e.clientY - downY) >= 10) return;
+
+            const slides = Array.from(document.querySelectorAll(".mainSwiper .swiper-slide"));
+            const activeRect = slides[swiper.activeIndex].getBoundingClientRect();
+
+            // 이미 중앙에 있는 표지를 누른 경우는 그대로 링크 열림 유지
+            if (
+                e.clientX >= activeRect.left && e.clientX <= activeRect.right &&
+                e.clientY >= activeRect.top && e.clientY <= activeRect.bottom
+            ) {
+                return;
+            }
+
+            // 양옆 표지 영역 안을 클릭했으면 해당 호수를 중앙으로 이동
+            for (let i = 0; i < slides.length; i++) {
+                if (i === swiper.activeIndex) continue;
+                const rect = slides[i].getBoundingClientRect();
+                if (
+                    e.clientX >= rect.left && e.clientX <= rect.right &&
+                    e.clientY >= rect.top && e.clientY <= rect.bottom
+                ) {
+                    swiper.slideTo(i);
+                    break;
                 }
-            });
-
-            // 중앙에 온 발간예정 호수(이미지 없음)는 새 창 열림 방지
-            const link = slide.querySelector(".cover-wrapper");
-            if (link) {
-                link.addEventListener("click", (e) => {
-                    if (link.getAttribute("data-upcoming") === "true") {
-                        const img = link.querySelector(".cover-img");
-                        if (!img || img.style.display === "none") {
-                            e.preventDefault();
-                        }
-                    }
-                });
             }
         });
 
+        // 중앙에 온 발간예정 호수(이미지 없음)는 새 창 열림 방지
+        document.querySelectorAll('.mainSwiper .cover-wrapper[data-upcoming="true"]').forEach((link) => {
+            link.addEventListener("click", (e) => {
+                const img = link.querySelector(".cover-img");
+                if (!img || img.style.display === "none") {
+                    e.preventDefault();
+                }
+            });
+        });
         // Navigation button events
         document.getElementById("btnPrev").addEventListener("click", () => { swiper.slidePrev(); });
         document.getElementById("btnNext").addEventListener("click", () => { swiper.slideNext(); });
