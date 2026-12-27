@@ -687,11 +687,11 @@
             },
         });
 
-        // 양옆 표지 클릭 시 중앙으로 이동 (10px 미만 이동 = 순수 클릭으로 판정)
-   // 3D 깊이 문제 우회: 마우스 좌표로 클릭한 표지를 직접 판정해 중앙 이동
+// 3D 깊이 문제 우회: 마우스/터치 좌표로 클릭한 표지를 직접 판정해 중앙 이동
         const mainSwiperEl = document.querySelector(".mainSwiper");
         let downX = 0;
         let downY = 0;
+        let blockLinkClick = false;
 
         mainSwiperEl.addEventListener("pointerdown", (e) => {
             downX = e.clientX;
@@ -712,7 +712,7 @@
                 return;
             }
 
-            // 양옆 표지 영역 안을 클릭했으면 해당 호수를 중앙으로 이동
+            // 양옆 표지 영역 안을 클릭/터치했으면 중앙으로 이동하고 직후 링크 열림 차단
             for (let i = 0; i < slides.length; i++) {
                 if (i === swiper.activeIndex) continue;
                 const rect = slides[i].getBoundingClientRect();
@@ -720,21 +720,32 @@
                     e.clientX >= rect.left && e.clientX <= rect.right &&
                     e.clientY >= rect.top && e.clientY <= rect.bottom
                 ) {
+                    blockLinkClick = true;
                     swiper.slideTo(i);
+                    setTimeout(() => { blockLinkClick = false; }, 400);
                     break;
                 }
             }
         });
 
-        // 중앙에 온 발간예정 호수(이미지 없음)는 새 창 열림 방지
-        document.querySelectorAll('.mainSwiper .cover-wrapper[data-upcoming="true"]').forEach((link) => {
-            link.addEventListener("click", (e) => {
+        // 슬라이드 이동 직후 링크 열림 차단 + 발간예정 호수(이미지 없음) 차단
+        mainSwiperEl.addEventListener("click", (e) => {
+            if (blockLinkClick) {
+                e.preventDefault();
+                e.stopPropagation();
+                return;
+            }
+
+            const link = e.target.closest(".cover-wrapper");
+            if (!link) return;
+
+            if (link.getAttribute("data-upcoming") === "true") {
                 const img = link.querySelector(".cover-img");
                 if (!img || img.style.display === "none") {
                     e.preventDefault();
                 }
-            });
-        });
+            }
+        }, true);
         // Navigation button events
         document.getElementById("btnPrev").addEventListener("click", () => { swiper.slidePrev(); });
         document.getElementById("btnNext").addEventListener("click", () => { swiper.slideNext(); });
